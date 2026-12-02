@@ -1,3 +1,10 @@
+## [2.15.5](https://github.com/TrustVC/trustvc/compare/v2.15.4...v2.15.5) (2026-12-02)
+
+
+### Bug Fixes
+
+* update trustvc/w3c package ([#182](https://github.com/TrustVC/trustvc/issues/182)) ([d17f0ce](https://github.com/TrustVC/trustvc/commit/d17f0ce26e5bf92d8fd62f91befc9d1aa45f4c33))
+
 ## [2.15.4](https://github.com/TrustVC/trustvc/compare/v2.15.3...v2.15.4) (2026-09-16)
 
 
