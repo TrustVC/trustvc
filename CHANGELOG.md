@@ -1,3 +1,15 @@
+## [2.16.0-beta.12](https://github.com/TrustVC/trustvc/compare/v2.16.0-beta.11...v2.16.0-beta.12) (2026-12-02)
+
+
+### Bug Fixes
+
+* update trustvc/w3c package ([#182](https://github.com/TrustVC/trustvc/issues/182)) ([d17f0ce](https://github.com/TrustVC/trustvc/commit/d17f0ce26e5bf92d8fd62f91befc9d1aa45f4c33))
+
+
+### Miscellaneous Chores
+
+* **release:** 2.15.5 [skip ci] ([ce3918c](https://github.com/TrustVC/trustvc/commit/ce3918c3706974da3b5173a331c64dd22c3a71bf)), closes [#182](https://github.com/TrustVC/trustvc/issues/182)
+
 ## [2.15.5](https://github.com/TrustVC/trustvc/compare/v2.15.4...v2.15.5) (2026-12-02)
 
 
