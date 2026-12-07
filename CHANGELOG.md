@@ -1,3 +1,15 @@
+## [2.16.0-beta.13](https://github.com/TrustVC/trustvc/compare/v2.16.0-beta.12...v2.16.0-beta.13) (2026-12-07)
+
+
+### Bug Fixes
+
+* update @trustvc/w3c-context to 2.6.1 ([#184](https://github.com/TrustVC/trustvc/issues/184)) ([ea23a1f](https://github.com/TrustVC/trustvc/commit/ea23a1fed01b21e89874aa09a45a6f3d6587d9bc)), closes [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118) [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118)
+
+
+### Miscellaneous Chores
+
+* **release:** 2.15.6 [skip ci] ([54d1c9f](https://github.com/TrustVC/trustvc/commit/54d1c9f4fe3a94c16c84e86f6152ef6f83433d82)), closes [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118) [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118)
+
 ## [2.15.6](https://github.com/TrustVC/trustvc/compare/v2.15.5...v2.15.6) (2026-12-07)
 
 
