@@ -305,7 +305,7 @@ describe('DocumentBuilder data model 2.0 using ECDSA', () => {
 
     it('should throw an error when signing a document with an invalid credential status', async () => {
       documentBuilder.credentialStatus({
-        url: 'https://trustvc.github.io/did/credentials/statuslist/3', // Invalid URL
+        url: 'https://trustvc.github.io/did/credentials/statuslist/30202', // Invalid URL (404)
         index: 10,
       });
       await expect(documentBuilder.sign(ECDSAtestPrivateKey)).rejects.toThrowError(
