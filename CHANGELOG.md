@@ -1,3 +1,51 @@
+## [2.17.0-beta.1](https://github.com/TrustVC/trustvc/compare/v2.16.0...v2.17.0-beta.1) (2026-12-09)
+
+
+### Features
+
+* add EIP-7702 gasless functions with full test coverage ([e8d8b21](https://github.com/TrustVC/trustvc/commit/e8d8b214b96107dce44a0e1499cb8d05f0365c3b))
+* **eip7702:** export contract ABIs via eip7702Abis from @trustvc/trustvc ([59531e8](https://github.com/TrustVC/trustvc/commit/59531e883d18f9973498957a7c3a2112a05803ee))
+* Endorsement Chain ([#165](https://github.com/TrustVC/trustvc/issues/165)) ([cb4d1c3](https://github.com/TrustVC/trustvc/commit/cb4d1c3784a8909e828671377411fab206aa245e))
+* enhance log fetching and error handling in endorsement chain ([#168](https://github.com/TrustVC/trustvc/issues/168)) ([accf85f](https://github.com/TrustVC/trustvc/commit/accf85f94177d7148e4e18ffddca55bf5bef7907))
+* implement obligation registry functions and enhance document bu… ([#155](https://github.com/TrustVC/trustvc/issues/155)) ([2a3cf11](https://github.com/TrustVC/trustvc/commit/2a3cf11da14f5767f837c8489174fb565ee4a588))
+* update package ([#175](https://github.com/TrustVC/trustvc/issues/175)) ([2e73248](https://github.com/TrustVC/trustvc/commit/2e73248ccf87af36a913b6924f406d082388dd79))
+
+
+### Bug Fixes
+
+* add --legacy-peer-deps to npm ci in all workflows ([44fa8ef](https://github.com/TrustVC/trustvc/commit/44fa8ef5be219d7f1522f3eaa9f259b7352e4022))
+* boe fix on shred ([#157](https://github.com/TrustVC/trustvc/issues/157)) ([a635cfc](https://github.com/TrustVC/trustvc/commit/a635cfc980d6346f44c55e908ec3fdaaae866d4d))
+* boe heap issue ([#156](https://github.com/TrustVC/trustvc/issues/156)) ([b997db7](https://github.com/TrustVC/trustvc/commit/b997db778d14de061f6e773ef31988a52ccebda0))
+* eip imports for new beta version ([#167](https://github.com/TrustVC/trustvc/issues/167)) ([2eb6883](https://github.com/TrustVC/trustvc/commit/2eb688368eb94d8b172f7c7ba0077d75768e40a9))
+* export gaslessConstants object from eip7702-functions ([#158](https://github.com/TrustVC/trustvc/issues/158)) ([eef14bf](https://github.com/TrustVC/trustvc/commit/eef14bf7f6cdbb77c872f2796ea33ef56abde35a))
+* increase Node heap to 4GB for tsup build to prevent OOM in DTS worker ([c9152db](https://github.com/TrustVC/trustvc/commit/c9152dbfe411b32c6f96422ab8cd80828c6dc825))
+* inline template ([#177](https://github.com/TrustVC/trustvc/issues/177)) ([8a7a69c](https://github.com/TrustVC/trustvc/commit/8a7a69c793db08c0af64ba96d6e5c0ae6b858525))
+* merge conflict ([#172](https://github.com/TrustVC/trustvc/issues/172)) ([7ceaa82](https://github.com/TrustVC/trustvc/commit/7ceaa824d658fb77cfe6e607b2ab7b6c66116f88)), closes [#170](https://github.com/TrustVC/trustvc/issues/170) [#170](https://github.com/TrustVC/trustvc/issues/170)
+* snyk errors ([#169](https://github.com/TrustVC/trustvc/issues/169)) ([daa240f](https://github.com/TrustVC/trustvc/commit/daa240f2bb84ee3fde17a45567fbfdfc1561bc78))
+
+
+### Miscellaneous Chores
+
+* **release:** 2.15.0-beta.1 [skip ci] ([726e6a0](https://github.com/TrustVC/trustvc/commit/726e6a0da28fe80a1fe1077d31588e0b8e4060a3))
+* **release:** 2.15.0-beta.2 [skip ci] ([bc3eba0](https://github.com/TrustVC/trustvc/commit/bc3eba05e4373d9d61bac5c5c598c4f362ab0e94))
+* **release:** 2.15.0-beta.3 [skip ci] ([0f56031](https://github.com/TrustVC/trustvc/commit/0f56031de0cf2923c881eff86351dd5d543869b5)), closes [#155](https://github.com/TrustVC/trustvc/issues/155) [#156](https://github.com/TrustVC/trustvc/issues/156)
+* **release:** 2.15.0-beta.4 [skip ci] ([6c3668f](https://github.com/TrustVC/trustvc/commit/6c3668f230a247bc05786c3b89d90b5aa6776e83)), closes [#157](https://github.com/TrustVC/trustvc/issues/157)
+* **release:** 2.16.0-beta.1 [skip ci] ([c031e6a](https://github.com/TrustVC/trustvc/commit/c031e6a47f83446b2235bd7e733c446d7d616ccd)), closes [#155](https://github.com/TrustVC/trustvc/issues/155) [#157](https://github.com/TrustVC/trustvc/issues/157) [#156](https://github.com/TrustVC/trustvc/issues/156) [#155](https://github.com/TrustVC/trustvc/issues/155) [#156](https://github.com/TrustVC/trustvc/issues/156) [#157](https://github.com/TrustVC/trustvc/issues/157)
+* **release:** 2.16.0-beta.10 [skip ci] ([08412be](https://github.com/TrustVC/trustvc/commit/08412bef658d3b11f3a09002b8e0579678832e04)), closes [#175](https://github.com/TrustVC/trustvc/issues/175)
+* **release:** 2.16.0-beta.11 [skip ci] ([bcfffde](https://github.com/TrustVC/trustvc/commit/bcfffdeb1a897cceb2ddc352b921812ceea44f29)), closes [#177](https://github.com/TrustVC/trustvc/issues/177)
+* **release:** 2.16.0-beta.12 [skip ci] ([c9881bf](https://github.com/TrustVC/trustvc/commit/c9881bf7e82f5fcad3bf17b0bf22fd3e51d78d1a)), closes [#182](https://github.com/TrustVC/trustvc/issues/182) [#182](https://github.com/TrustVC/trustvc/issues/182)
+* **release:** 2.16.0-beta.13 [skip ci] ([aac790c](https://github.com/TrustVC/trustvc/commit/aac790c2b8be9cb86c09869c7fdbdb06ef2109bf)), closes [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118) [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118) [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118) [TrustVC/w3c#118](https://github.com/TrustVC/w3c/issues/118)
+* **release:** 2.16.0-beta.2 [skip ci] ([fad0788](https://github.com/TrustVC/trustvc/commit/fad07888a8ae162a985ea80ffb25295899540592)), closes [#158](https://github.com/TrustVC/trustvc/issues/158)
+* **release:** 2.16.0-beta.3 [skip ci] ([09f333e](https://github.com/TrustVC/trustvc/commit/09f333ef1edffdd1a65e7a0a7537517a2f187677)), closes [#159](https://github.com/TrustVC/trustvc/issues/159) [#159](https://github.com/TrustVC/trustvc/issues/159)
+* **release:** 2.16.0-beta.4 [skip ci] ([e9f0212](https://github.com/TrustVC/trustvc/commit/e9f02124d5cac8630ed82be7f185f213a92f497e)), closes [#167](https://github.com/TrustVC/trustvc/issues/167) [#160](https://github.com/TrustVC/trustvc/issues/160)
+* **release:** 2.16.0-beta.5 [skip ci] ([a4a9832](https://github.com/TrustVC/trustvc/commit/a4a98327e937b277bcc8a5fe1ae96dc56e9cbf12)), closes [#165](https://github.com/TrustVC/trustvc/issues/165)
+* **release:** 2.16.0-beta.6 [skip ci] ([d8125e1](https://github.com/TrustVC/trustvc/commit/d8125e13f731941f0796ebc6a942a91f7375e1c6)), closes [#166](https://github.com/TrustVC/trustvc/issues/166) [#166](https://github.com/TrustVC/trustvc/issues/166)
+* **release:** 2.16.0-beta.7 [skip ci] ([3ee0d9e](https://github.com/TrustVC/trustvc/commit/3ee0d9e4a80e03e1f391cfb1478f43c49773e459)), closes [#168](https://github.com/TrustVC/trustvc/issues/168)
+* **release:** 2.16.0-beta.8 [skip ci] ([833d663](https://github.com/TrustVC/trustvc/commit/833d66338a5dfe399e74d3facdba33f7259b3621)), closes [#169](https://github.com/TrustVC/trustvc/issues/169)
+* **release:** 2.16.0-beta.9 [skip ci] ([3b4216d](https://github.com/TrustVC/trustvc/commit/3b4216d09a87f73d88f4fd561eb9b108d490679c)), closes [#170](https://github.com/TrustVC/trustvc/issues/170) [#170](https://github.com/TrustVC/trustvc/issues/170) [#174](https://github.com/TrustVC/trustvc/issues/174) [#170](https://github.com/TrustVC/trustvc/issues/170) [#170](https://github.com/TrustVC/trustvc/issues/170) [#174](https://github.com/TrustVC/trustvc/issues/174)
+* replace local eip7702 file ref with npm package @trustvc/eip7702@^1.0.0-beta.1 ([bc81fb5](https://github.com/TrustVC/trustvc/commit/bc81fb5fae6c52b3e0fe16ca5e7e7d6f1023c857))
+* update @tradetrust-tt/token-registry-v5 to version 5.6.0-beta.2 ([#160](https://github.com/TrustVC/trustvc/issues/160)) ([a9f85c4](https://github.com/TrustVC/trustvc/commit/a9f85c4d895b91a1b01645c42a7e6764dcb1d8e2))
+
 ## [2.16.0](https://github.com/TrustVC/trustvc/compare/v2.15.6...v2.16.0) (2026-12-09)
 
 
