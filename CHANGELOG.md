@@ -1,3 +1,10 @@
+## [2.16.0](https://github.com/TrustVC/trustvc/compare/v2.15.6...v2.16.0) (2026-12-09)
+
+
+### Features
+
+* **verify:** machine-readable VP failure codes and resolved user copy ([#186](https://github.com/TrustVC/trustvc/issues/186)) ([ab007aa](https://github.com/TrustVC/trustvc/commit/ab007aa24eb751a78361eabe54ec8fb1949f4551))
+
 ## [2.16.0-beta.13](https://github.com/TrustVC/trustvc/compare/v2.16.0-beta.12...v2.16.0-beta.13) (2026-12-07)
 
 
