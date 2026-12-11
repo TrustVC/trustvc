@@ -1,3 +1,15 @@
+## [2.17.0-beta.2](https://github.com/TrustVC/trustvc/compare/v2.17.0-beta.1...v2.17.0-beta.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* bump @trustvc/w3c and @trustvc/w3c-vc to ^2.6.3 ([#187](https://github.com/TrustVC/trustvc/issues/187)) ([3347b80](https://github.com/TrustVC/trustvc/commit/3347b801e504782c7c283cbb69649bcd80ddc9c1))
+
+
+### Miscellaneous Chores
+
+* **release:** 2.16.1 [skip ci] ([a3f946c](https://github.com/TrustVC/trustvc/commit/a3f946ca42509d88d345ec6393f554b074a0490d)), closes [#187](https://github.com/TrustVC/trustvc/issues/187)
+
 ## [2.17.0-beta.1](https://github.com/TrustVC/trustvc/compare/v2.16.0...v2.17.0-beta.1) (2026-12-09)
 
 
