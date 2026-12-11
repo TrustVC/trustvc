@@ -1,3 +1,10 @@
+## [2.16.1](https://github.com/TrustVC/trustvc/compare/v2.16.0...v2.16.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* bump @trustvc/w3c and @trustvc/w3c-vc to ^2.6.3 ([#187](https://github.com/TrustVC/trustvc/issues/187)) ([3347b80](https://github.com/TrustVC/trustvc/commit/3347b801e504782c7c283cbb69649bcd80ddc9c1))
+
 ## [2.16.0](https://github.com/TrustVC/trustvc/compare/v2.15.6...v2.16.0) (2026-12-09)
 
 
