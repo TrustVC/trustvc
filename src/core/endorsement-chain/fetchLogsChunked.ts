@@ -1,6 +1,10 @@
 import { ethers as ethersV6 } from 'ethersV6';
 import { Provider } from '@ethersproject/abstract-provider';
 import {
+  ADVERTISED_CAP_SCAN_CONCURRENCY,
+  ADVERTISED_CAP_SCAN_REQUEST_BUDGET,
+  ADVERTISED_CAP_SCAN_REQUESTS_PER_MINUTE,
+  ADVERTISED_CAP_SCAN_TIME_BUDGET_MS,
   BLOCK_RANGE_CAP_ERROR_RE,
   FREE_TIER_BLOCK_RANGE_RE,
   FREE_TIER_MAX_CHUNK_SIZE,
@@ -77,7 +81,45 @@ function suggestedSpan(err: unknown): number | undefined {
   return to - from + 1;
 }
 
-function rangeFailure(err: unknown): RangeFailure | undefined {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function errorDataCandidates(err: any): any[] {
+  const out = [
+    err?.data,
+    err?.error?.data,
+    err?.error?.error?.data,
+    err?.info?.error?.data,
+    err?.error?.info?.error?.data,
+  ];
+  // ethers v5 JsonRpcProvider keeps the raw response body as a JSON string.
+  for (const body of [err?.body, err?.error?.body]) {
+    if (typeof body !== 'string') continue;
+    try {
+      out.push(JSON.parse(body)?.error?.data);
+    } catch {
+      // Not JSON — ignore.
+    }
+  }
+  return out.filter((value) => value && typeof value === 'object');
+}
+
+/**
+ * Block cap a provider states as structured error data, e.g. Stability's
+ * `{ code: 'ErrGetLogsExceededMaxAllowedRange', details: { maxAllowedRange: 30000 } }`.
+ * Message text is not parsed: only this structured form switches on the
+ * advertised-cap scan, so other providers keep their existing path.
+ * @param {unknown} err - RPC error
+ * @returns {number | undefined} The advertised maximum span in blocks
+ */
+export function advertisedRangeCap(err: unknown): number | undefined {
+  for (const data of errorDataCandidates(err)) {
+    const raw = data?.details?.maxAllowedRange ?? data?.maxAllowedRange;
+    const cap = typeof raw === 'string' ? Number(raw) : raw;
+    if (typeof cap === 'number' && Number.isInteger(cap) && cap >= MIN_CHUNK_SIZE) return cap;
+  }
+  return undefined;
+}
+
+export function rangeFailure(err: unknown): RangeFailure | undefined {
   const message = errorMessage(err);
   if (FREE_TIER_BLOCK_RANGE_RE.test(message)) return 'FREE_TIER';
   if (RESULT_OVERFLOW_ERROR_RE.test(message)) return 'RESULT_OVERFLOW';
@@ -238,12 +280,21 @@ async function walkChunks(
  * One call for the whole span. If the provider rejects the range, walk forward
  * in 10,000-block windows (10 on a free-tier error), shrinking a window that
  * itself fails. Any other error is thrown — a partial chain is never returned.
+ *
+ * Stability-style providers that state their cap in structured error data
+ * (`data.details.maxAllowedRange`) take a separate path instead: see
+ * {@link scanAdvertisedCap}. Every other provider is unaffected by it.
+ *
+ * For log scans, pass an ethers v5 `StaticJsonRpcProvider` (or an ethers v6
+ * provider with `staticNetwork`): a plain v5 `JsonRpcProvider` sends an extra
+ * `eth_chainId` before every request, which roughly doubles a chunked scan.
  * @param {Provider | ethersV6.Provider} provider - Ethers provider
  * @param {string} address - Contract address
  * @param {number} fromBlock - Inclusive start block
  * @param {number} toBlock - Inclusive end block
  * @param {Array} [topics] - Optional eth_getLogs topics
  * @param {() => Promise<number>} [fallbackFromBlock] - Inclusive chunk start after the full span is rejected
+ * @param {AdvertisedCapScanOptions} [options] - Budget and concurrency for an advertised-cap scan
  * @returns {Promise<Array>} Logs in block order
  */
 export async function getLogsAdaptive(
@@ -254,6 +305,7 @@ export async function getLogsAdaptive(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   topics?: any[],
   fallbackFromBlock?: () => Promise<number>,
+  options?: AdvertisedCapScanOptions,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any[]> {
   if (toBlock < fromBlock) return [];
@@ -264,6 +316,19 @@ export async function getLogsAdaptive(
     );
   } catch (err) {
     if (!rangeFailure(err)) throw err;
+    const cap = advertisedRangeCap(err);
+    if (cap !== undefined) {
+      return scanAdvertisedCap(
+        provider,
+        address,
+        fromBlock,
+        toBlock,
+        topics,
+        cap,
+        fallbackFromBlock,
+        options,
+      );
+    }
     const chunkFrom = await chunkStartAfterRejection(fromBlock, toBlock, fallbackFromBlock);
     const span = toBlock - chunkFrom + 1;
     let chunk = startingChunk(err);
@@ -284,4 +349,209 @@ async function chunkStartAfterRejection(
   const created = await fallbackFromBlock();
   if (!Number.isFinite(created) || created <= fromBlock || created > toBlock) return fromBlock;
   return created;
+}
+
+/** Overrides for an advertised-cap scan. Ignored by every other path. */
+export interface AdvertisedCapScanOptions {
+  /** Wall-clock budget in ms. Default {@link ADVERTISED_CAP_SCAN_TIME_BUDGET_MS}. */
+  timeBudgetMs?: number;
+  /** Maximum eth_getLogs calls. Default {@link ADVERTISED_CAP_SCAN_REQUEST_BUDGET}. */
+  requestBudget?: number;
+  /** Concurrent windows. Default {@link ADVERTISED_CAP_SCAN_CONCURRENCY}. */
+  concurrency?: number;
+  /**
+   * Request pacing across all windows. Default {@link ADVERTISED_CAP_SCAN_REQUESTS_PER_MINUTE}.
+   * `Infinity` disables pacing.
+   */
+  requestsPerMinute?: number;
+}
+
+/**
+ * An advertised-cap scan ran out of time or requests before covering its range.
+ * Nothing is returned in that case: a partial endorsement chain is never served.
+ */
+export class EndorsementChainScanBudgetError extends Error {
+  constructor(
+    readonly reason: 'TIME' | 'REQUESTS',
+    /** First block of the scan. */
+    readonly scannedFrom: number,
+    /** Last block of the contiguous range fully scanned (scannedFrom - 1 when none). */
+    readonly scannedTo: number,
+    /** Last block the scan had to reach. */
+    readonly targetTo: number,
+    /** eth_getLogs calls made. */
+    readonly requests: number,
+  ) {
+    super(
+      `Endorsement chain log scan stopped: ${reason === 'TIME' ? 'time' : 'request'} budget ` +
+        `exhausted after ${requests} eth_getLogs calls, blocks ${scannedFrom}-${scannedTo} of ` +
+        `${scannedFrom}-${targetTo} scanned. The RPC provider limits eth_getLogs block ranges; ` +
+        `try a provider without that limit.`,
+    );
+    this.name = 'EndorsementChainScanBudgetError';
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function blockNumberOf(log: any): number {
+  return typeof log?.blockNumber === 'number' ? log.blockNumber : Number(log?.blockNumber);
+}
+
+/**
+ * Scan for providers that reject a range and state their cap in the error
+ * (Stability: `-32012`, `details.maxAllowedRange: 30000`).
+ *
+ * 1. One query from block 0. Stability exempts `fromBlock: 0x0` from its cap
+ *    (verified: `0x0`→head succeeds, while `0x1`→`latest` and `<creation>`→`latest`
+ *    are both capped), so the whole history arrives in one call. Logs before
+ *    `fromBlock` are dropped client-side.
+ * 2. Otherwise, windows of exactly the advertised cap, run concurrently and
+ *    returned oldest first, within a time and request budget. Calls are paced to
+ *    `requestsPerMinute` across all windows, since providers like Stability limit
+ *    per minute (60/min free key, 200/min mainnet zgt) and a 20M-block span is
+ *    ~665 windows. When the windows cannot fit the budget at that pace, the
+ *    budget error is thrown before any call, so the caller's quota is not spent
+ *    on a scan that cannot finish. A window that hits a range or timeout error
+ *    is split in half. A rate limit that outlasts {@link withRateLimitRetry}
+ *    halves both concurrency and pace, then retries the window; the budget
+ *    bounds how long that can go on.
+ *
+ * Running out of budget throws {@link EndorsementChainScanBudgetError}; any other
+ * error is rethrown. Partial logs are never returned.
+ * @param {Provider | ethersV6.Provider} provider - Ethers provider
+ * @param {string} address - Contract address
+ * @param {number} fromBlock - Inclusive start block
+ * @param {number} toBlock - Inclusive end block
+ * @param {Array | undefined} topics - eth_getLogs topics
+ * @param {number} cap - Advertised maximum span in blocks
+ * @param {() => Promise<number>} [fallbackFromBlock] - Inclusive window start when fromBlock is 0
+ * @param {AdvertisedCapScanOptions} [options] - Budget and concurrency overrides
+ * @returns {Promise<Array>} Logs in block order
+ */
+async function scanAdvertisedCap(
+  provider: Provider | ethersV6.Provider,
+  address: string,
+  fromBlock: number,
+  toBlock: number,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  topics: any[] | undefined,
+  cap: number,
+  fallbackFromBlock?: () => Promise<number>,
+  options?: AdvertisedCapScanOptions,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any[]> {
+  // fromBlock 0 already failed as the full-span call, so there is nothing to retry.
+  if (fromBlock > 0) {
+    try {
+      const logs = await withRateLimitRetry(() =>
+        getLogsOnce(provider, address, 0, toBlock, topics),
+      );
+      return logs.filter((log) => blockNumberOf(log) >= fromBlock);
+    } catch (err) {
+      if (!rangeFailure(err)) throw err;
+    }
+  }
+
+  const start = await chunkStartAfterRejection(fromBlock, toBlock, fallbackFromBlock);
+  return walkAdvertisedCap(provider, address, start, toBlock, topics, cap, options);
+}
+
+async function walkAdvertisedCap(
+  provider: Provider | ethersV6.Provider,
+  address: string,
+  fromBlock: number,
+  toBlock: number,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  topics: any[] | undefined,
+  cap: number,
+  options?: AdvertisedCapScanOptions,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any[]> {
+  const timeBudgetMs = options?.timeBudgetMs ?? ADVERTISED_CAP_SCAN_TIME_BUDGET_MS;
+  const requestBudget = options?.requestBudget ?? ADVERTISED_CAP_SCAN_REQUEST_BUDGET;
+  let concurrency = Math.max(1, options?.concurrency ?? ADVERTISED_CAP_SCAN_CONCURRENCY);
+  let requestsPerMinute = options?.requestsPerMinute ?? ADVERTISED_CAP_SCAN_REQUESTS_PER_MINUTE;
+  const deadline = Date.now() + timeBudgetMs;
+  const intervalMs = (): number =>
+    requestsPerMinute > 0 && Number.isFinite(requestsPerMinute) ? 60_000 / requestsPerMinute : 0;
+
+  const pending: Array<[number, number]> = [];
+  for (let from = fromBlock; from <= toBlock; from += cap) {
+    pending.push([from, Math.min(from + cap - 1, toBlock)]);
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const done = new Map<number, { to: number; logs: any[] }>();
+  let requests = 0;
+  let failure: unknown;
+
+  const scannedTo = (): number => {
+    let cursor = fromBlock;
+    for (let window = done.get(cursor); window; window = done.get(cursor)) cursor = window.to + 1;
+    return cursor - 1;
+  };
+  const budgetError = (reason: 'TIME' | 'REQUESTS') =>
+    new EndorsementChainScanBudgetError(reason, fromBlock, scannedTo(), toBlock, requests);
+
+  // Fail fast: at this pace the windows cannot all start inside the budget.
+  const affordableInTime =
+    intervalMs() > 0 ? Math.floor(timeBudgetMs / intervalMs()) + 1 : Infinity;
+  if (pending.length > requestBudget) throw budgetError('REQUESTS');
+  if (pending.length > affordableInTime) throw budgetError('TIME');
+
+  // One shared schedule: each call starts at least intervalMs() after the previous one.
+  let nextSlot = 0;
+  const waitForSlot = async (): Promise<void> => {
+    const now = Date.now();
+    const at = Math.max(now, nextSlot);
+    nextSlot = at + intervalMs();
+    if (at > now) await sleep(at - now);
+  };
+
+  const worker = async (id: number): Promise<void> => {
+    while (failure === undefined && id < concurrency) {
+      const window = pending.shift();
+      if (!window) return;
+      const [from, to] = window;
+      await waitForSlot();
+      if (Date.now() >= deadline) throw budgetError('TIME');
+      if (requests >= requestBudget) throw budgetError('REQUESTS');
+      requests++;
+      try {
+        const logs = await withRateLimitRetry(() =>
+          getLogsOnce(provider, address, from, to, topics),
+        );
+        done.set(from, { to, logs });
+      } catch (err) {
+        if (rangeFailure(err) && to > from) {
+          const mid = from + Math.floor((to - from) / 2);
+          pending.unshift([from, mid], [mid + 1, to]);
+        } else if (isRateLimit(err)) {
+          // Still throttled after withRateLimitRetry: slow everything down and retry.
+          concurrency = Math.max(1, Math.floor(concurrency / 2));
+          // An unpaced scan (Infinity) starts pacing at 300/min here.
+          requestsPerMinute = Math.max(1, Math.min(requestsPerMinute, 600) / 2);
+          pending.unshift(window);
+        } else {
+          throw err;
+        }
+      }
+    }
+  };
+
+  const workers = Array.from({ length: concurrency }, (_, id) =>
+    worker(id).catch((err) => {
+      failure ??= err;
+    }),
+  );
+  await Promise.all(workers);
+  if (failure !== undefined) throw failure;
+  // A worker can retire after concurrency drops while windows remain queued.
+  if (pending.length > 0) {
+    await worker(0).catch((err) => {
+      failure ??= err;
+    });
+    if (failure !== undefined) throw failure;
+  }
+
+  return [...done.entries()].sort(([a], [b]) => a - b).flatMap(([, window]) => window.logs);
 }
