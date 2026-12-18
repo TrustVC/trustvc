@@ -920,6 +920,13 @@ Obligation / BoE titles use the same functions as Token Registry V5 (`fetchEndor
 | `fetchEscrowTransfersObligation` | `fetchEscrowTransfersV5` (auto-detects obligation status events) |
 | `ObligationEscrowInterface` | `v5SupportInterfaceIds.ObligationEscrow` |
 
+**Provider for endorsement chains.** `fetchEndorsementChain` makes many sequential RPC calls. With ethers v5, pass a `StaticJsonRpcProvider` (with ethers v6, a provider created with `staticNetwork`). A plain v5 `JsonRpcProvider` sends an extra `eth_chainId` before every call. On Stability mainnet that roughly doubled the time, and a single stalled `eth_chainId` added up to 80 s to one lookup.
+
+```ts
+const provider = new ethers.providers.StaticJsonRpcProvider(rpcUrl, chainId); // ethers v5
+const provider = new JsonRpcProvider(rpcUrl, chainId, { staticNetwork: true }); // ethers v6
+```
+
 **Low-level contracts** (`@trustvc/trustvc/token-registry-v5/contracts`):
 
 ```ts
