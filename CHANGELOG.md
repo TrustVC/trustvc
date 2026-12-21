@@ -1,3 +1,10 @@
+## [2.17.0-beta.3](https://github.com/TrustVC/trustvc/compare/v2.17.0-beta.2...v2.17.0-beta.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* scan endorsement chains fast on Stability's 30k-block getLogs cap ([#188](https://github.com/TrustVC/trustvc/issues/188)) ([2c400e0](https://github.com/TrustVC/trustvc/commit/2c400e033d07e7f3edeee3c8dead3d6db473c31c))
+
 ## [2.17.0-beta.2](https://github.com/TrustVC/trustvc/compare/v2.17.0-beta.1...v2.17.0-beta.2) (2026-12-11)
 
 
