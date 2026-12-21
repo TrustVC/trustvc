@@ -58,5 +58,29 @@ export const INITIAL_CHUNK_SIZE = 10_000;
 /** Free-tier max eth_getLogs block span (Infura / Alchemy free). */
 export const FREE_TIER_MAX_CHUNK_SIZE = 10;
 export const MIN_CHUNK_SIZE = 1;
+
+/**
+ * Advertised-cap scans (Stability's `-32012 ErrGetLogsExceededMaxAllowedRange`,
+ * which names its cap in `data.details.maxAllowedRange`). Only that error reaches
+ * these. Every other provider keeps the sequential walk above.
+ *
+ * Concurrent windows. Pacing (below) sets the request rate; concurrency only
+ * hides per-call latency (~0.27 s on Stability), so a few in flight are enough
+ * to keep up with the pace.
+ */
+export const ADVERTISED_CAP_SCAN_CONCURRENCY = 5;
+/**
+ * Pace for an advertised-cap scan, shared by all concurrent windows. Stability
+ * documents 200 requests/minute for its mainnet zgt endpoints (60/min on a free
+ * API key, 1,500/min on the public GTN endpoint). At 200/min the 45 s budget
+ * allows ~150 windows (4.5M blocks at a 30k cap); longer spans fail fast with
+ * EndorsementChainScanBudgetError instead of burning the caller's quota. The
+ * block-0 query that normally answers on Stability is a single call and is not paced.
+ */
+export const ADVERTISED_CAP_SCAN_REQUESTS_PER_MINUTE = 200;
+/** Wall-clock budget for an advertised-cap scan. Kept under the 60 s website timeout. */
+export const ADVERTISED_CAP_SCAN_TIME_BUDGET_MS = 45_000;
+/** eth_getLogs budget for an advertised-cap scan (a 20M span at 30k is ~665 windows). */
+export const ADVERTISED_CAP_SCAN_REQUEST_BUDGET = 1_000;
 export const RATE_LIMIT_MAX_RETRIES = 3;
 export const RATE_LIMIT_BASE_DELAY_MS = 500;

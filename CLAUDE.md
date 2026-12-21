@@ -182,6 +182,17 @@ Do **not** re-add the removed aliases. User-facing docs also live in `README.md`
   and repeated free-tier errors, are in `startingChunk` and `shrinkChunk`. Rate
   limits retry 3 times, then throw. Any other error throws. Never return a
   partial chain, and do not scan chunks in parallel.
+- **Stability caps `eth_getLogs` at 30,000 blocks, except from block 0.** Over the cap it
+  returns `-32012` with `data.details.maxAllowedRange`. A query with `fromBlock: 0x0` is
+  exempt for any `toBlock`, including numeric. `<creation>`→`latest` and `0x1`→`latest`
+  are capped, so the tag form alone does not help. Only that structured cap
+  (`advertisedRangeCap`) routes into `scanAdvertisedCap`, which first retries from block 0 and
+  filters client-side, then falls back to cap-sized windows run in parallel under a time and
+  request budget (`EndorsementChainScanBudgetError`, never partial logs). Stability limits per
+  *minute* (60 free key / 200 zgt / 1,500 GTN), so those windows are paced
+  (`ADVERTISED_CAP_SCAN_REQUESTS_PER_MINUTE`, halved on a lasting 429), and a span that cannot
+  fit the budget at that pace throws before the first window call. Other providers never
+  reach that path, so keep it gated on the structured cap, not on message text.
 - **Obligation scan bounds come from the contract.** Use `mintBlock()` as `fromBlock`
   and `shredBlock()` as `toBlock` when shredded (`shredBlock > 0`); active docs still
   scan through `latest`. Do not scan past shred into empty tip history.
